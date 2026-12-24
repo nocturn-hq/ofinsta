@@ -10,7 +10,9 @@ CAPTION KEEPER (your own copy)
    firebase deploy --only hosting --project YOUR_PROJECT_ID
      Uploads the public folder. Create the project first at console.firebase.google.com.
 
-3. Open the web.app link, tap "Set API key", paste the key.
+3. Open the web.app link, tap Settings, paste a key and tap Add key.
+   On the free tier Google uses uploads to improve its products,
+   so do not upload private screenshots.
 
 Captions are saved in this browser only. Clearing site data deletes them.
 Never write your key into the files.
