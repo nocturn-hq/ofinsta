@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caption Keeper</title>
+<meta name="claude:search" content="Upload screenshots, pull out the on-screen text, and keep it in To post, Copied and Favourites lists with search. A caption saver and screenshot-to-text tool in a soft glass style.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#16141d">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3eef0;--a:#ffd9cc;--b:#dcd9f5;--card:rgba(255,255,255,.65);--ink:#231f2b;--mute:#69627a;--line:rgba(35,31,43,.13);--hi:#ff8a6b;--on:#2b1109;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#16141d;--a:#3a2430;--b:#22263f;--card:rgba(255,255,255,.055);--ink:#f1edf6;--mute:#a9a2b9;--line:rgba(255,255,255,.11)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#16141d;--a:#3a2430;--b:#22263f;--card:rgba(255,255,255,.055);--ink:#f1edf6;--mute:#a9a2b9;--line:rgba(255,255,255,.11)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;background:radial-gradient(circle at 0 0,var(--a),transparent 55%),radial-gradient(circle at 100% 40%,var(--b),transparent 55%),var(--bg) fixed}
+main{max-width:600px;margin:auto;padding:28px 16px}
+h1{font-size:2rem;margin:0 0 18px;letter-spacing:-.02em}
+#drop,article,#q,nav{background:var(--card);border:1px solid var(--line);backdrop-filter:blur(14px)}
+#drop{display:block;border-radius:22px;padding:30px 16px;text-align:center;cursor:pointer;font-weight:500}
+#drop.over,#drop:focus-within{border-color:var(--hi)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#status{color:var(--mute);min-height:1.5em;margin:10px 4px}
+nav{display:flex;border-radius:99px;padding:4px;gap:4px}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}
+nav button{flex:1;border:0;padding:8px 4px}
+button.on,button.main{background:var(--hi);color:var(--on);border-color:var(--hi);font-weight:700}
+#q{width:100%;margin:12px 0;border-radius:14px;padding:10px 14px;font:inherit;color:var(--ink)}
+article{border-radius:18px;padding:16px;margin:12px 0;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+article{position:relative;overflow:hidden;border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#ff8a6b,#a99cf0) border-box;box-shadow:0 10px 26px rgba(40,20,60,.14);transition:transform .3s,opacity .3s}
+article:nth-child(3n+2){background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#a99cf0,#7fc8c0) border-box}
+article:nth-child(3n){background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#f2b863,#ff8a6b) border-box}
+article:hover{transform:translateY(-3px)}
+article::before{content:"“";position:absolute;top:-18px;right:14px;font-size:8rem;line-height:1;color:var(--hi);opacity:.18;pointer-events:none}
+article textarea{font-size:1.3rem;font-weight:500;line-height:1.35}
+article.go{transform:translateX(110%);opacity:0;pointer-events:none}
+.bar{height:4px;border-radius:9px;background:var(--line);margin-top:8px}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--hi)}
+@media(prefers-reduced-motion:reduce){article{transition:none}}
+@media(prefers-reduced-motion:reduce){article{animation:none}}
+textarea{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;resize:vertical}
+small{display:block;color:var(--mute)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.star{margin-left:auto}
+#all{margin:4px 0}
+[hidden]{display:none}
+textarea:not([readonly]){outline:2px solid var(--hi);outline-offset:4px;border-radius:6px}
+#install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:576px;margin:auto;padding:16px;border-radius:18px;background:var(--bg);border:1.5px solid var(--hi);box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:5}
+</style>
+</head>
+<body>
+<main>
+<h1>Caption Keeper</h1>
+<label id="drop">Choose screenshots, or drag or paste them here<input id="file" type="file" accept="image/*" multiple></label>
+<p id="status" role="status">Loading…</p>
+<nav></nav>
+<input id="q" type="search" placeholder="Search captions" aria-label="Search captions">
+<button id="all" hidden></button>
+<section id="list"></section>
+</main>
+<div id="install" role="dialog" aria-label="Install app" hidden><strong>Install Caption Keeper</strong><small>Add it to your home screen.</small><div class="row"><button class="main" id="yes">Install</button><button id="no">Not now</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),say=t=>$("status").textContent=t;
+const DAY=864e5,tabs={post:"To post",copied:"Copied",fav:"Favourites"};
+const items=new Map(),cards=new Map();
+let tab="post",busy=false,armed=false,worker=null;
+const fit=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"};
+const inTab=(i,t)=>t==="fav"?!!i.fav:t==="copied"?!!i.copied:!i.copied;
+
+function write(){
+  try{localStorage.setItem("captions",JSON.stringify([...items]))}catch(e){say("Couldn’t save on this device.")}
+}
+function change(id,patch){
+  const i={...items.get(id),...patch};items.set(id,i);write();render();
+}
+function remove(id){items.delete(id);cards.delete(id);write()}
+
+function card(id){
+  if(cards.has(id))return cards.get(id);
+  const a=document.createElement("article"),t=document.createElement("textarea"),n=document.createElement("small"),r=document.createElement("div");
+  t.value=items.get(id).text;t.rows=2;t.setAttribute("aria-label","Caption");
+  t.readOnly=true;
+  t.oninput=()=>{fit(t);items.set(id,{...items.get(id),text:t.value});write()};
+  r.className="row";
+  const btn=(cls,fn)=>{const b=document.createElement("button");b.className=cls;b.onclick=()=>fn(b);r.append(b);return b};
+  const copy=btn("main",async()=>{
+    let ok=true;
+    try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();ok=document.execCommand("copy")}
+    if(!ok)return say("Text selected. Copy it from your menu.");
+    say("Copied ✓");
+    if(tab==="post"){a.classList.add("go");await new Promise(done=>setTimeout(done,300))}
+    change(id,{text:t.value,copied:Date.now()});a.classList.remove("go");
+  });
+  const edit=btn("",b=>{
+    t.readOnly=!t.readOnly;b.textContent=t.readOnly?"Edit":"Save";
+    if(t.readOnly)say("Saved.");else{t.focus();t.setSelectionRange(t.value.length,t.value.length)}
+  });
+  edit.textContent="Edit";
+  const back=btn("",()=>{change(id,{copied:null});say("Moved back to To post.")});
+  const star=btn("star",()=>change(id,{fav:!items.get(id).fav}));
+  const del=btn("",b=>{
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";setTimeout(()=>{delete b.dataset.sure;b.textContent="Delete"},3000);return}
+    remove(id);render();say("Deleted.");
+  });
+  del.textContent="Delete";
+  const bar=document.createElement("div"),fill=document.createElement("i");
+  bar.className="bar";bar.append(fill);
+  a.append(n,t,bar,r);
+  a.update=()=>{
+    const i=items.get(id),left=Math.max(1,Math.ceil((i.copied+5*DAY-Date.now())/DAY));
+    n.textContent=[i.dup?"⚠ Duplicate of a saved caption":"",i.copied?(i.fav?"Copied ✓ Kept as a favourite":"Copied ✓ Deletes in "+left+(left>1?" days":" day")):""].filter(Boolean).join(". ");
+    copy.textContent=i.copied?"Copy again":"Copy";
+    bar.hidden=!i.copied||!!i.fav;
+    fill.style.width=Math.max(0,Math.min(100,100-(Date.now()-i.copied)/(5*DAY)*100))+"%";
+    back.textContent="Move back";back.hidden=!i.copied;
+    star.textContent=i.fav?"★":"☆";star.setAttribute("aria-label",i.fav?"Remove favourite":"Add favourite");
+  };
+  cards.set(id,a);return a;
+}
+function render(){
+  const nav=document.querySelector("nav");
+  nav.replaceChildren(...Object.entries(tabs).map(([k,label])=>{
+    const b=document.createElement("button");
+    b.textContent=label+" ("+[...items.values()].filter(i=>inTab(i,k)).length+")";
+    b.className=k===tab?"on":"";b.onclick=()=>{tab=k;armed=false;render()};return b;
+  }));
+  const q=$("q").value.toLowerCase();
+  const shown=[...items].filter(([,i])=>inTab(i,tab)&&i.text.toLowerCase().includes(q)).sort((a,b)=>b[1].at-a[1].at);
+  $("list").replaceChildren(...shown.map(([id])=>{const c=card(id);c.update();return c}));
+  document.querySelectorAll("article textarea").forEach(fit);
+  if(!shown.length)$("list").textContent=q?"No matches.":"Nothing here yet.";
+  $("all").hidden=tab!=="copied"||![...items.values()].some(i=>i.copied&&!i.fav);
+  $("all").textContent=armed?"Tap again to delete all copied":"Delete all copied (keeps favourites)";
+}
+$("all").onclick=()=>{
+  if(!armed){armed=true;return render()}
+  armed=false;
+  for(const [id,i] of [...items])if(i.copied&&!i.fav)remove(id);
+  render();say("Copied captions deleted.");
+};
+$("q").oninput=render;
+
+// Keeps only white and yellow pixels, as black text on white
+async function clean(file){
+  const img=await createImageBitmap(file),w=img.width,h=img.height;
+  const tall=h/w>1.6,top=tall?Math.round(h*.1):0,hh=tall?Math.round(h*.73):h; // drops status bar and app buttons
+  const c=document.createElement("canvas");c.width=w;c.height=hh;
+  const x=c.getContext("2d");x.drawImage(img,0,top,w,hh,0,0,w,hh);
+  const d=x.getImageData(0,0,w,hh),p=d.data;
+  for(let i=0;i<p.length;i+=4){const v=p[i]>190&&p[i+1]>180?0:255;p[i]=p[i+1]=p[i+2]=v}
+  x.putImageData(d,0,0);return c;
+}
+async function read(file){
+  if(!worker){
+    const w=await Tesseract.createWorker("eng");
+    await w.setParameters({tessedit_pageseg_mode:"6"});worker=w;
+  }
+  const {data}=await worker.recognize(await clean(file),{},{blocks:true});
+  const lines=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(g=>g.lines));
+  console.debug(lines.map(l=>[l.text.trim(),Math.round(l.confidence)]));
+  // low-confidence lines are usually icons or bits of the picture
+  return lines.filter(l=>l.confidence>=60).map(l=>l.text.trim()).filter(l=>/[\p{L}\p{N}]/u.test(l)).join(" ").replace(/\|/g,"I").trim();
+}
+async function readAll(files){
+  files=[...files].filter(f=>f.type.startsWith("image/"));
+  if(!files.length)return say("Choose image files.");
+  if(busy)return say("One moment, then try again.");
+  busy=true;let done=0,dups=0;const failed=[];
+  const norm=s=>s.toLowerCase().replace(/\s+/g," ").trim();
+  for(const [n,f] of files.entries()){
+    say("Reading "+(n+1)+" of "+files.length+"…");
+    try{
+      const text=await read(f);
+      if(!text){failed.push(f.name);continue}
+      const dup=[...items.values()].some(i=>norm(i.text)===norm(text));
+      const id="c"+Date.now()+"-"+n,i={text,at:Date.now(),copied:null,fav:false,dup};
+      items.set(id,i);write();
+      done++;if(dup)dups++;tab="post";render();
+    }catch(e){failed.push(f.name)}
+  }
+  busy=false;$("file").value="";
+  say("Added "+done+"."+(dups?" Warning: "+dups+" already saved.":"")+(failed.length?" Couldn’t read: "+failed.join(", ")+".":" Check them before deleting your screenshots."));
+}
+$("file").onchange=e=>readAll(e.target.files);
+document.onpaste=e=>{if(e.clipboardData.files.length)readAll(e.clipboardData.files)};
+document.ondragover=e=>{e.preventDefault();$("drop").classList.add("over")};
+document.ondragleave=()=>$("drop").classList.remove("over");
+document.ondrop=e=>{e.preventDefault();$("drop").classList.remove("over");readAll(e.dataTransfer.files)};
+
+let ask=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;$("install").hidden=false});
+addEventListener("appinstalled",()=>$("install").hidden=true);
+$("yes").onclick=async()=>{$("install").hidden=true;if(ask){ask.prompt();await ask.userChoice;ask=null}};
+$("no").onclick=()=>$("install").hidden=true;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+try{
+  localStorage.removeItem("gemkey");
+  for(const [id,i] of JSON.parse(localStorage.getItem("captions")||"[]"))if(!(i.copied&&!i.fav&&Date.now()-i.copied>5*DAY))items.set(id,i);
+}catch(e){}
+render();say("");
+</script>
+</body>
+</html>
